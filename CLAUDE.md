@@ -1,3 +1,5 @@
+# Personal Actual Budget
+
 ## Agent skills
 
 ### Issue tracker
