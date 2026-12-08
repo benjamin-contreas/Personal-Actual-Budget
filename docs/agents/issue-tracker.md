@@ -34,6 +34,34 @@ GitHub shares one number space across issues and PRs, so a bare `#42` may be eit
 
 Create a GitHub issue.
 
+Rules for every issue:
+
+- **Language**: All issues must be written in Spanish. Chilean terms without a good translation, like "cartola", "CAE (crédito aval del estado)" or UF (unidad de fomento), stay the same and are defined in [GLOSSARY.md](../../GLOSSARY.md).
+- **Milestone**: All issues must belong to a milestone. To assign an Issue to a milestone, using `gh`, use the flag `--milestone <name>`. For example, when creating an Issue: `gh issue create --title "..." --body "..." --milestone "..."`. To consult what are the available milestones use `gh api 'repos/{owner}/{repo}/milestones?state=all' --jq '.[] | "\(.number)\t\(.title)"'`
+- **Mode label**: Every issue has exactly one of three modes, set by a label. If an issue seems to need two modes (one part for the user and another that Claude could take on), split it. The labels are:
+  - `modo:solo`: Default mode. The user solves the issue on their own, and Claude only offers hints when explicitly asked.
+  - `modo:guiado`: For topics the user knows little or nothing about. It starts with a lesson using Matt Pocock's "teach" skill (`/teach`), after which the user solves the issue on their own, with the same kind of guidance as in `modo:solo`.
+  - `modo:delegado`: For issues with no learning value (e.g., boilerplate, test data). Claude does all the work.
+- **Triage label**: Details live in [docs/agents/triage-labels.md](../agents/triage-labels.md). `modo:solo` and `modo:guiado` use `ready-for-human`; `modo:delegado` uses `ready-for-agent`. This overrides any default label set by a skill (e.g. `/to-tickets` applying `ready-for-agent`).
+- **Security label**: `seguridad` is independent of the mode label: add it on top of the mode, whichever it is. Apply it when the issue touches:
+  - Secrets and credentials (e.g. `.env`, tokens, the Actual password).
+  - Authentication, authorization or network exposure (e.g. Cloudflare Access, what `hogar-api` exposes).
+  - Protection of personal or financial data (e.g. backup encryption and restore tests, push subscriptions, preventing leaks into this public repo).
+  - CI workflows that have permissions or read untrusted input (e.g. a pull request title).
+  - Threat analysis (e.g. the threat model).
+
+  When in doubt, apply it.
+- **Blocking**: Read the [**Blocking** section on Conventions](../agents/issue-tracker.md#conventions)
+
+Task issues use these body sections, in this order. They **replace** any issue body template brought by a skill (e.g. the one in `/to-tickets`). Copy the headings literally, in Spanish:
+
+1. `### Contexto`: why the task exists and what it is part of.
+2. `### Objetivo de aprendizaje`: what the user should understand or be able to do after solving it. For `modo:delegado`, write "No aplica".
+3. `### Criterios de aceptación`: a GitHub task list (`- [ ]`) of verifiable outcomes.
+4. `### Recursos`: reading to do before starting.
+
+Specs and bug reports don't use these sections.
+
 ## When a skill says "fetch the relevant ticket"
 
 Read it as in **Read an issue** above.
