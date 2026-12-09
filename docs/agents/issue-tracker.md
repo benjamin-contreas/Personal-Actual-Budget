@@ -49,14 +49,20 @@ Rules for every issue:
   1. **The issue produces something with attack surface**: code or config that runs, handles secrets, or controls access. Examples: a CI workflow that reads untrusted input (a pull request title) or holds token permissions; the secret-scanning hook; `docker-compose.yml` with `.env`; Cloudflare Access; backup encryption and restore; `hogar-api` authentication and authorization; how the Actual password is stored; push subscriptions.
   2. **The issue is threat analysis**: the threat model and its revisions.
 
-  Do **not** apply it when the issue only *talks about* security (an ADR, the README, other prose) or changes settings with no diff to review (rulesets and repo settings in the GitHub UI). Cover those risks with explicit acceptance criteria instead:
+  Do **not** apply it when the issue only _talks about_ security (an ADR, the README, other prose) or changes settings with no diff to review (rulesets and repo settings in the GitHub UI). Cover those risks with explicit acceptance criteria instead:
   - Prose published in this public repo: a check that it contains no personal data, names, domain, emails or cloud resource identifiers.
   - Settings with no diff: a check that proves the setting works (e.g. a direct push to `main` is rejected) and a read-back with `gh api`.
   - Dependency installs: the lockfile is committed and install scripts are reviewed.
   - Forms where people paste content (e.g. the Bug form): a warning not to paste secrets or personal data.
 
   Issues with the label always include these acceptance criteria: Claude explained the concrete threats before starting; the user can explain every line; the PR passed `/code-review` and `/security-review`.
+
 - **Blocking**: Read the [**Blocking** section on Conventions](../agents/issue-tracker.md#conventions)
+- **References to repo files and folders**: In an issue's body, every reference to another file or folder in the repo must be an absolute GitHub URL. The link text is the full path from the repo root, not just the name, so same-named files in different folders (e.g. two `README.md`) stay distinguishable.
+  - Files: `[docs/agents/issue-tracker.md](https://github.com/<OWNER>/<REPO>/blob/main/docs/agents/issue-tracker.md)`
+  - Folders: `[docs/agents/](https://github.com/<OWNER>/<REPO>/tree/main/docs/agents)`
+
+  `<OWNER>` and `<REPO>` are placeholders: replace them with the real owner and repository names (e.g. `acme/widgets`). They are not filled in automatically. Only link files and folders that already exist on `main` at the time of writing. For anything that doesn't exist yet, write its full path as inline code, with no URL: `docs/agents/new-file.md`.
 
 Task issues use these body sections, in this order. They **replace** any issue body template brought by a skill (e.g. the one in `/to-tickets`). Copy the headings literally, in Spanish:
 
