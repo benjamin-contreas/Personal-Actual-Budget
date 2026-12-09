@@ -43,14 +43,19 @@ Rules for every issue:
   - `modo:guiado`: For topics the user knows little or nothing about. It starts with a lesson using Matt Pocock's "teach" skill (`/teach`), after which the user solves the issue on their own, with the same kind of guidance as in `modo:solo`.
   - `modo:delegado`: For issues with no learning value (e.g., boilerplate, test data). Claude does all the work.
 - **Triage label**: Details live in [docs/agents/triage-labels.md](../agents/triage-labels.md). `modo:solo` and `modo:guiado` use `ready-for-human`; `modo:delegado` uses `ready-for-agent`. This overrides any default label set by a skill (e.g. `/to-tickets` applying `ready-for-agent`).
-- **Security label**: `seguridad` is independent of the mode label: add it on top of the mode, whichever it is. Apply it when the issue touches:
-  - Secrets and credentials (e.g. `.env`, tokens, the Actual password).
-  - Authentication, authorization or network exposure (e.g. Cloudflare Access, what `hogar-api` exposes).
-  - Protection of personal or financial data (e.g. backup encryption and restore tests, push subscriptions, preventing leaks into this public repo).
-  - CI workflows that have permissions or read untrusted input (e.g. a pull request title).
-  - Threat analysis (e.g. the threat model).
+- **Security label**: `seguridad` is independent of the mode label: add it on top of the mode, whichever it is. The label has three effects: Claude explains the concrete threats before work starts; Claude may propose the exact code or config (the user still types it and must explain every line); and the merge requires `/code-review` plus `/security-review`. The second effect relaxes the hint ladder, so the label has a learning cost: apply it only where all three effects pay off.
 
-  When in doubt, apply it.
+  Apply it when either is true:
+  1. **The issue produces something with attack surface**: code or config that runs, handles secrets, or controls access. Examples: a CI workflow that reads untrusted input (a pull request title) or holds token permissions; the secret-scanning hook; `docker-compose.yml` with `.env`; Cloudflare Access; backup encryption and restore; `hogar-api` authentication and authorization; how the Actual password is stored; push subscriptions.
+  2. **The issue is threat analysis**: the threat model and its revisions.
+
+  Do **not** apply it when the issue only *talks about* security (an ADR, the README, other prose) or changes settings with no diff to review (rulesets and repo settings in the GitHub UI). Cover those risks with explicit acceptance criteria instead:
+  - Prose published in this public repo: a check that it contains no personal data, names, domain, emails or cloud resource identifiers.
+  - Settings with no diff: a check that proves the setting works (e.g. a direct push to `main` is rejected) and a read-back with `gh api`.
+  - Dependency installs: the lockfile is committed and install scripts are reviewed.
+  - Forms where people paste content (e.g. the Bug form): a warning not to paste secrets or personal data.
+
+  Issues with the label always include these acceptance criteria: Claude explained the concrete threats before starting; the user can explain every line; the PR passed `/code-review` and `/security-review`.
 - **Blocking**: Read the [**Blocking** section on Conventions](../agents/issue-tracker.md#conventions)
 
 Task issues use these body sections, in this order. They **replace** any issue body template brought by a skill (e.g. the one in `/to-tickets`). Copy the headings literally, in Spanish:
